@@ -2,7 +2,7 @@ openapi: 3.1.0
 
 info:
   title: AudD Music Recognition API
-  version: 1.4.5
+  version: 1.4.6
   description: |
     The AudD music recognition API identifies songs from short audio clips
     (`api.audd.io/`), large audio/video files (`enterprise.audd.io/`), and
@@ -20,6 +20,9 @@ info:
     Documentation: https://docs.audd.io
     Get an api_token: https://dashboard.audd.io
     Support: api@audd.io
+    Versioning and deprecation: https://audd.io/versioning.md (additive
+    changes come without notice; incompatible ones are announced at least
+    12 months ahead, with the exceptions it lists)
   contact:
     name: AudD API Support
     email: api@audd.io
@@ -124,8 +127,6 @@ components:
           $ref: '#/components/schemas/SpotifyMetadata'
         deezer:
           $ref: '#/components/schemas/DeezerMetadata'
-        napster:
-          $ref: '#/components/schemas/NapsterMetadata'
         musicbrainz:
           type: array
           items:
@@ -217,47 +218,6 @@ components:
           type: object
           additionalProperties: true
         type: { type: string }
-
-    NapsterMetadata:
-      type: object
-      additionalProperties: true
-      deprecated: true
-      description: |
-        Mirror of the upstream Napster track payload. Deprecated: `napster`
-        is not a valid value of `return`, and a request that sends it gets
-        a `warning` with code 51.
-      properties:
-        type: { type: string }
-        id: { type: string }
-        index: { type: integer }
-        disc: { type: integer }
-        href: { type: string, format: uri }
-        playbackSeconds: { type: integer }
-        isExplicit: { type: boolean }
-        isStreamable: { type: boolean }
-        isAvailableInHiRes: { type: boolean }
-        name: { type: string }
-        isrc: { type: string }
-        shortcut: { type: string }
-        blurbs:
-          type: array
-          items: { type: string }
-        artistId: { type: string }
-        artistName: { type: string }
-        albumId: { type: string }
-        albumName: { type: string }
-        formats:
-          type: array
-          items:
-            type: object
-            additionalProperties: true
-        previewURL: { type: string, format: uri }
-        contributors:
-          type: object
-          additionalProperties: true
-        links:
-          type: object
-          additionalProperties: true
 
     MusicBrainzEntry:
       type: object
@@ -444,7 +404,6 @@ components:
               apple_music: { $ref: '#/components/schemas/AppleMusicMetadata' }
               spotify: { $ref: '#/components/schemas/SpotifyMetadata' }
               deezer: { $ref: '#/components/schemas/DeezerMetadata' }
-              napster: { $ref: '#/components/schemas/NapsterMetadata' }
               musicbrainz:
                 type: array
                 items: { $ref: '#/components/schemas/MusicBrainzEntry' }
@@ -1274,6 +1233,16 @@ paths:
         Enterprise endpoint. Send an HTTPS URL or a multipart file (streamed,
         no in-memory buffering needed). The endpoint chunks the audio into
         12-second segments and counts each scanned chunk as 1 request.
+
+        The documented URL is `https://enterprise.audd.io/`. This document
+        puts the operation at `/enterprise/` instead, because OpenAPI allows
+        one `post` operation per path and the standard endpoint's is already
+        on `/`. Most tools build `https://enterprise.audd.io/enterprise/` from
+        this entry; it reaches the same endpoint, so both URLs work. Some code
+        generators ignore an operation's own `servers` and build
+        `https://api.audd.io/enterprise/`, which the standard endpoint
+        handles instead; with those, call this operation through a client
+        whose base URL is `https://enterprise.audd.io`.
 
         SDKs default to a 1-hour read timeout for this endpoint and enable TCP
         keepalive on the transport.
